@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>نبض النيل - بريزنتيشن</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Playfair+Display:wght@700;900&display=swap');
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:0;
+    font-family:'Cairo',sans-serif;
+    background:#000;
+    overflow:hidden;
+}
+
+/* Slides */
+.slide{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    transition:opacity 1s ease-in-out;
+    display:none;
+    background:#000;
+}
+
+.slide.active{
+    opacity:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* Images */
+.slide-image{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
+}
+
+/* Videos */
+.slide video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    background:#000;
+}
+
+/* Progress Bar */
+#progress{
+    position:fixed;
+    top:0;
+    left:0;
+    height:4px;
+    width:0%;
+    z-index:100;
+    transition:0.5s;
+
+    background:linear-gradient(
+        to right,
+        #d4af37,
+        #ffe082,
+        #00e5ff
+    );
+}
+
+/* Header */
+.header{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:100;
+
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+
+    border:1px solid rgba(212,175,55,0.3);
+
+    padding:10px 24px;
+    border-radius:25px;
+}
+
+.gold-text{
+    background:linear-gradient(90deg,#d4af37,#fff3c4,#d4af37);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* Controls */
+.controls{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:100;
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    background:rgba(0,0,0,0.65);
+    backdrop-filter:blur(10px);
+
+    padding:12px 18px;
+    border-radius:25px;
+
+    border:1px solid rgba(212,175,55,0.2);
+}
+
+/* Buttons */
+button{
+    cursor:pointer;
+    border:none;
+    outline:none;
+}
+
+/* Mobile */
+@media(max-width:768px){
+
+    .controls{
+        bottom:12px;
+        padding:10px 14px;
+        gap:10px;
+    }
+
+    #playBtn span{
+        display:none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Progress -->
+<div id="progress"></div>
+
+<!-- Slides -->
+<div id="slides" class="relative w-screen h-screen"></div>
+
+<!-- Header -->
+<div class="header">
+<h1 class="text-2xl md:text-4xl gold-text">
+نبض النيل
+</h1>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+
+<button onclick="prevSlide()" class="text-white text-2xl">
+<i class="fas fa-chevron-left"></i>
+</button>
+
+<div class="text-white">
+<span id="currentSlide">01</span>
+/
+<span id="totalSlides"></span>
+</div>
+
+<button onclick="nextSlide()" class="text-white text-2xl">
+<i class="fas fa-chevron-right"></i>
+</button>
+
+<button onclick="toggleAutoPlay()" id="playBtn"
+class="bg-amber-400 text-black px-4 py-2 rounded-xl font-bold">
+<span>تشغيل</span>
+</button>
+
+</div>
+
+<script>
+
+const slidesData = [
+
+{ type:"image", src:"1.jpeg", title:"بصمة يدك", desc:"سجل بصمتك الفريدة" },
+{ type:"image", src:"2.jpeg", title:"رادار الحكايات", desc:"اكتشف أسرار النيل" },
+{ type:"image", src:"3.jpeg", title:"خريطة النيل", desc:"من أسوان إلى القاهرة" },
+{ type:"image", src:"4.jpeg", title:"لماذا نبض النيل؟", desc:"تجربة فريدة من نوعها" },
+{
+type:"video",
+src:"5.mp4",
+title:"بوابة الروح",
+desc:"أبيدوس - سر الحضارة المصرية"
+},
+{ type:"image", src:"6.jpeg", title:"اليوم الواحد", desc:"حياة المصري القديم" },
+
+{ type:"image", src:"7.jpeg", title:"خبرة الدليل", desc:"مع أفضل الخبراء" },
+{ type:"image", src:"8.jpeg", title:"بصمة اليد", desc:"ممتاز ★★★★★" },
+{ type:"image", src:"9.jpeg", title:"صور عملك", desc:"احفظ ذكرياتك الفرعونية" },
+{ type:"image", src:"10.jpeg", title:"نبض النيل", desc:"رحلة ساحرة" },
+{ type:"image", src:"11.jpeg", title:"ورشة الفخار", desc:"اصنع بيديك" },
+{ type:"image", src:"12.jpeg", title:"الخبز الفرعوني", desc:"طعم التاريخ" },
+{ type:"image", src:"13.jpeg", title:"المسافة بين الورشة والموقع", desc:"21 متر فقط" },
+{ type:"image", src:"14.jpeg", title:"الواقع المعزز", desc:"شاهد المعابد تعود للحياة" },
+{ type:"image", src:"15.jpeg", title:"نحت فرعوني", desc:"ابدأ رحلتك الفنية" },
+{ type:"image", src:"16.jpeg", title:"الدفع", desc:"سهولة وأمان" },
+{ type:"image", src:"17.jpeg", title:"رحلة نيلية", desc:"أبرز المعالم" },
+{ type:"image", src:"18.jpeg", title:"QR Code", desc:"امسح وابدأ" },
+{ type:"image", src:"19.jpeg", title:"الزراعة", desc:"على ضفاف النيل" },
+{ type:"image", src:"20.jpeg", title:"عمل اليوم", desc:"تجربة تفاعلية" }
+
+];
+
+let currentIndex = 0;
+let autoplay = null;
+let playing = false;
+
+const container = document.getElementById("slides");
+
+/* CREATE */
+function createSlides(){
+
+slidesData.forEach((s,i)=>{
+
+let div = document.createElement("div");
+
+div.className = "slide" + (i===0 ? " active" : "");
+
+div.id = "slide-" + i;
+
+/* VIDEO */
+if(s.type === "video"){
+
+div.innerHTML = `
+<video loop playsinline controls preload="auto">
+<source src="${s.src}" type="video/mp4">
+</video>
+`;
+
+}
+
+/* IMAGE */
+else{
+
+div.innerHTML = `
+<img src="${s.src}" class="slide-image">
+`;
+
+}
+
+container.appendChild(div);
+
+});
+
+document.getElementById("totalSlides").innerText =
+slidesData.length;
+
+}
+
+/* SHOW */
+function showSlide(i){
+
+document.querySelectorAll(".slide")
+.forEach(s=>s.classList.remove("active"));
+
+let active = document.getElementById("slide-"+i);
+
+active.classList.add("active");
+
+currentIndex = i;
+
+/* COUNTER */
+document.getElementById("currentSlide")
+.innerText = String(i+1).padStart(2,"0");
+
+/* PROGRESS */
+document.getElementById("progress").style.width =
+((i+1)/slidesData.length*100)+"%";
+
+/* STOP VIDEOS */
+document.querySelectorAll("video")
+.forEach(v=>v.pause());
+
+/* PLAY ACTIVE VIDEO */
+let currentVideo = active.querySelector("video");
+
+if(currentVideo){
+
+currentVideo.currentTime = 0;
+
+const playPromise = currentVideo.play();
+
+if(playPromise !== undefined){
+
+playPromise.catch(()=>{});
+
+}
+
+}
+
+}
+
+/* NEXT */
+function nextSlide(){
+
+showSlide((currentIndex+1)%slidesData.length);
+
+}
+
+/* PREV */
+function prevSlide(){
+
+showSlide((currentIndex-1+slidesData.length)%slidesData.length);
+
+}
+
+/* AUTOPLAY */
+function toggleAutoPlay(){
+
+let btn = document.getElementById("playBtn");
+
+if(playing){
+
+clearInterval(autoplay);
+
+btn.innerHTML = "<span>تشغيل</span>";
+
+}else{
+
+autoplay = setInterval(nextSlide,5000);
+
+btn.innerHTML = "<span>إيقاف</span>";
+
+}
+
+playing = !playing;
+
+}
+
+/* ENABLE SOUND */
+document.body.addEventListener("click", enableSound, { once:true });
+document.body.addEventListener("touchstart", enableSound, { once:true });
+
+function enableSound(){
+
+document.querySelectorAll("video").forEach(video=>{
+
+video.muted = false;
+
+const playPromise = video.play();
+
+if(playPromise !== undefined){
+
+playPromise.catch(()=>{});
+
+}
+
+});
+
+}
+
+/* KEYBOARD */
+document.addEventListener("keydown",(e)=>{
+
+if(e.key==="ArrowRight") nextSlide();
+
+if(e.key==="ArrowLeft") prevSlide();
+
+});
+
+/* INIT */
+window.onload = ()=>{
+
+createSlides();
+
+showSlide(0);
+
+};
+
+</script>
+
+</body>
+</html>
